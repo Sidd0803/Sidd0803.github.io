@@ -328,6 +328,41 @@ body {
   background: #f4f5f7;
 }
 
+/* Split banner: two screenshots (e.g. dark | light) side by side */
+.work-shot--split {
+  display: flex;
+}
+
+.work-shot--split a {
+  flex: 1 1 50%;
+  min-width: 0;
+  height: 100%;
+  display: block;
+  overflow: hidden;
+}
+
+.work-shot--split a + a {
+  border-left: 1px solid var(--border);
+}
+
+/* Disclaimer / context note on a work card */
+.work-note {
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: rgba(125, 211, 252, 0.05);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.work-note strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
 /* "Live app" badge pinned to the screenshot */
 .work-shot-badge {
   position: absolute;

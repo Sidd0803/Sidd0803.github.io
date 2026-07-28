@@ -63,6 +63,25 @@
     <p class="section-sub">Recent end-to-end systems I've designed and shipped.</p>
 
     <article class="work-card">
+      <div class="work-shot work-shot--split">
+        <a href="artifacts/volpricer-dark.png" target="_blank" rel="noopener"><img src="artifacts/volpricer-dark.png" alt="Vol Pricer blotter (dark theme) — multi-leg option trade blocks with per-leg strike, bid/ask, delta and vega, plus net delta, net vega, package price and cash aggregation"></a>
+        <a href="artifacts/volpricer-light.png" target="_blank" rel="noopener"><img src="artifacts/volpricer-light.png" alt="Vol Pricer blotter (light theme) — the same multi-leg option pricing view rendered in the light color scheme"></a>
+      </div>
+      <div class="work-head">
+        <h3>Vol Pricer</h3>
+        <p class="work-tagline">Live desktop pricer for multi-leg equity option trades</p>
+      </div>
+      <p class="work-summary">A live, always-on desktop pricer that replaces a fragile "Vol Pricer" Excel workbook on the options desk: paste the desk's shorthand order syntax and it parses the legs, builds the Bloomberg tickers, and streams live pricing, greeks, and package/cash aggregation.</p>
+      <ul class="work-highlights">
+        <li>Parses the desk's shorthand order syntax (e.g. <code>GS Jul 1080/1180 1x3 CS live 9.40 bid 500x</code>) into structured legs and auto-builds the Bloomberg tickers.</li>
+        <li>Reproduces the workbook's aggregation — net delta / vega, package debit-credit, cash — plus an editable delta-adjusted reference price, with manual overrides painted amber so a typed delta can never read as market data.</li>
+        <li>Resilient Bloomberg feed decoupled from the UI: stale-data detection on the fields that actually move, auto-reconnect, and an atomically auto-saved blotter that restores on restart.</li>
+      </ul>
+      <div class="project-tags"><span>Python</span><span>PyQt6</span><span>Bloomberg API</span><span>Options</span><span>Real-time</span></div>
+      <p class="work-note">Shown here is a standalone <strong>simulation with synthetic mock data</strong> — representative of the desk tool's behavior, not the proprietary version or any real market data.</p>
+    </article>
+
+    <article class="work-card">
       <a class="work-shot" href="https://the-climb-tau.vercel.app" target="_blank" rel="noopener">
         <img src="artifacts/pitchlist.png" alt="PitchList dashboard — a ranked GAF contractor lead queue showing score, rating, reviews, and distance for each account">
         <span class="work-shot-badge"><span class="live-dot"></span>Live app</span>
