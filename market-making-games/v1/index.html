@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Market Maker — a market-making game</title>
+  <meta name="description" content="Quote a bid and an ask against noise and informed traders. A browser version of a C++ market-making game, with a coach mode and a reference bot to compare against.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Apply a saved theme before first paint (no flash).
+    try { const t = localStorage.getItem("mm-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./" aria-label="Market Maker home">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="var(--accent)"/><path d="M8 20h6M18 12h6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M11 23V17M21 15V9" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>
+        <span>Market Maker</span>
+      </a>
+      <nav class="tabs" role="tablist" aria-label="Mode">
+        <button role="tab" id="tab-play" aria-controls="view-play" aria-selected="true">Play</button>
+        <button role="tab" id="tab-bot" aria-controls="view-bot" aria-selected="false">Watch the bot</button>
+        <button role="tab" id="tab-stats" aria-controls="view-stats" aria-selected="false">Bot stats</button>
+        <button role="tab" id="tab-about" aria-controls="view-about" aria-selected="false">How it works</button>
+      </nav>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="theme-btn" type="button" aria-label="Toggle colour theme" title="Toggle light / dark">
+          <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </button>
+        <a class="icon-btn" href="../" aria-label="All games" title="All games" style="width:auto;padding:0 12px;font-weight:600;font-size:.88rem;text-decoration:none">All games</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ================= PLAY ================= -->
+    <section id="view-play" role="tabpanel" aria-labelledby="tab-play">
+      <div class="intro">
+        <h1>Make a market. Don't get picked off.</h1>
+        <p>A hidden value <b>V</b> drifts each round. You see a noisy signal of it, then post a bid and an ask. Noise traders pay you the spread; informed traders only trade when your quote is wrong. 20 rounds, position limit &plusmn;10, settled at the final V.</p>
+      </div>
+
+      <form class="setup card" id="play-setup" autocomplete="off">
+        <label class="field">
+          <span>Seed</span>
+          <span class="seed-row">
+            <input id="play-seed" type="number" inputmode="numeric" min="0" step="1" required>
+            <button type="button" class="btn ghost small" id="play-random" title="Random seed" aria-label="Random seed">&#x21bb;</button>
+          </span>
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="play-coach">
+          <span class="track" aria-hidden="true"></span>
+          <span>Coach mode <small>reveals V and explains each round</small></span>
+        </label>
+        <button class="btn primary" id="play-start" type="submit">New game</button>
+      </form>
+
+      <div id="play-game" hidden>
+        <div class="stats" id="play-stats"></div>
+
+        <div class="grid-2">
+          <div class="card quote-card">
+            <form id="quote-form" autocomplete="off" novalidate>
+              <div class="quote-head">
+                <h2>Your quote <span class="muted" id="quote-round"></span></h2>
+                <span class="muted small" id="quote-hint">size 1 each side</span>
+              </div>
+              <div class="quote-inputs">
+                <div class="qside bid">
+                  <label for="bid-input">Bid <small>you buy</small></label>
+                  <input id="bid-input" type="number" inputmode="numeric" step="1" aria-describedby="quote-error">
+                  <label class="mini-check"><input type="checkbox" id="bid-none"> no bid</label>
+                </div>
+                <div class="qside ask">
+                  <label for="ask-input">Ask <small>you sell</small></label>
+                  <input id="ask-input" type="number" inputmode="numeric" step="1" aria-describedby="quote-error">
+                  <label class="mini-check"><input type="checkbox" id="ask-none"> no ask</label>
+                </div>
+              </div>
+              <div class="nudges" aria-label="Adjust both quotes">
+                <button type="button" class="btn ghost small" data-nudge="down" title="Shift both quotes down 1 (Shift+↓)">&#x2193; shift</button>
+                <button type="button" class="btn ghost small" data-nudge="up" title="Shift both quotes up 1 (Shift+↑)">&#x2191; shift</button>
+                <button type="button" class="btn ghost small" data-nudge="tight" title="Tighten by 1 each side">tighter</button>
+                <button type="button" class="btn ghost small" data-nudge="wide" title="Widen by 1 each side">wider</button>
+                <button type="button" class="btn ghost small" data-nudge="centre" title="Centre on the signal, keep the spread">centre on signal</button>
+              </div>
+              <p class="error" id="quote-error" role="alert"></p>
+              <button class="btn primary block" type="submit" id="quote-submit">Submit quote <kbd>Enter</kbd></button>
+              <p class="muted small kbd-help">&#x2191;/&#x2193; in a box: &plusmn;1 &middot; Shift+&#x2191;/&#x2193;: move both &middot; Enter: submit</p>
+            </form>
+            <div class="last-round" id="last-round" aria-live="polite"></div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="chart-head">
+              <h2>Market</h2>
+              <div class="legend" id="play-legend"></div>
+            </div>
+            <div class="chart" id="play-chart"></div>
+          </div>
+        </div>
+
+        <div class="card" id="coach-card" hidden>
+          <h2>Coach <span class="pill">learning only: the real game won't tell you this</span></h2>
+          <div id="coach-notes"></div>
+        </div>
+      </div>
+
+      <div id="play-report"></div>
+    </section>
+
+    <!-- ================= WATCH THE BOT ================= -->
+    <section id="view-bot" role="tabpanel" aria-labelledby="tab-bot" hidden>
+      <div class="intro">
+        <h1>Watch the bot play</h1>
+        <p>The reference strategy from <code>include/mm/my_strategy.hpp</code>: an EMA of the signals for fair value, nudged by its own fills, with inventory skew and position-limit safety. Same seed, same market as yours.</p>
+      </div>
+      <form class="setup card" id="bot-setup" autocomplete="off">
+        <label class="field"><span>Seed</span>
+          <span class="seed-row">
+            <input id="bot-seed" type="number" inputmode="numeric" min="0" step="1" required>
+            <button type="button" class="btn ghost small" id="bot-random" title="Random seed" aria-label="Random seed">&#x21bb;</button>
+          </span>
+        </label>
+        <div class="bot-controls">
+          <button class="btn primary" type="submit" id="bot-run">Run</button>
+          <button class="btn" type="button" id="bot-pause" disabled>Pause</button>
+          <button class="btn" type="button" id="bot-step" disabled>Step</button>
+          <label class="field inline"><span>Speed</span>
+            <select id="bot-speed">
+              <option value="900">Slow</option>
+              <option value="450" selected>Normal</option>
+              <option value="120">Fast</option>
+              <option value="0">Instant</option>
+            </select>
+          </label>
+        </div>
+      </form>
+      <div id="bot-game" hidden>
+        <div class="stats" id="bot-stats"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>What the bot is thinking <span class="muted" id="bot-round"></span></h2>
+            <div id="bot-think"></div>
+          </div>
+          <div class="card chart-card">
+            <div class="chart-head"><h2>Market</h2><div class="legend" id="bot-legend"></div></div>
+            <div class="chart" id="bot-chart"></div>
+          </div>
+        </div>
+      </div>
+      <div id="bot-report"></div>
+    </section>
+
+    <!-- ================= BOT STATS ================= -->
+    <section id="view-stats" role="tabpanel" aria-labelledby="tab-stats" hidden>
+      <div class="intro">
+        <h1>Bot stats over many markets</h1>
+        <p>One game is mostly luck. Run the bot over consecutive seeds and look at the mean and the spread of outcomes. Tune its parameters and see what each layer is worth.</p>
+      </div>
+      <form class="card stats-form" id="stats-form" autocomplete="off">
+        <label class="field"><span>Games</span><input id="st-games" type="number" min="1" max="20000" step="1" value="2000"></label>
+        <label class="field"><span>First seed</span><input id="st-seed" type="number" min="0" step="1" value="1"></label>
+        <label class="field"><span>Half-spread <small>ticks</small></span><input id="st-half" type="number" min="1" max="20" step="1" value="5"></label>
+        <label class="field"><span>EMA weight &alpha;</span><input id="st-alpha" type="number" min="0" max="1" step="0.05" value="0.4"></label>
+        <label class="field"><span>Fill nudge <small>ticks</small></span><input id="st-nudge" type="number" min="0" max="10" step="0.5" value="2"></label>
+        <label class="field"><span>Inventory skew</span><input id="st-skew" type="number" min="0" max="3" step="0.01" value="0.33"></label>
+        <button class="btn primary" type="submit">Run</button>
+      </form>
+      <div id="stats-out"></div>
+    </section>
+
+    <!-- ================= ABOUT ================= -->
+    <section id="view-about" role="tabpanel" aria-labelledby="tab-about" hidden>
+      <div class="prose">
+        <h1>How to play</h1>
+        <ol>
+          <li><b>Read the signal.</b> It is V plus noise with a standard deviation of 3 ticks, so one signal on its own is a rough guide. Averaging recent signals helps.</li>
+          <li><b>Post a bid and an ask.</b> You buy 1 at your bid and sell 1 at your ask. Tick "no bid" or "no ask" to sit out a side. The bid must be below the ask.</li>
+          <li><b>Four traders arrive.</b> About 75% are <em>noise traders</em>: they buy or sell at random, and will pay a few ticks over V, so a tighter quote trades more. About 25% are <em>informed</em>: they know V and only lift an ask that is below V or hit a bid that is above V.</li>
+          <li><b>Watch for news.</b> In about 15% of rounds V jumps 4&ndash;8 ticks <em>after</em> you have seen the signal. Informed traders know right away; you find out from your fills, and from next round's signal.</li>
+          <li><b>Mind your inventory.</b> Your position is capped at &plusmn;10, and whatever you hold is settled at the final V. PnL = cash + position &times; V.</li>
+        </ol>
+        <p>The end-of-game report splits your PnL into <b>noise edge</b> (spread earned from noise traders), <b>informed</b> (what you lost to traders who knew V) and <b>inventory</b> (what V's moves did to the position you were holding), and compares you with the bot and a naive quoter on the same market.</p>
+
+        <h2>How the bot works</h2>
+        <p>The reference bot (<code>MyStrategy</code> in <code>include/mm/my_strategy.hpp</code>) is built in layers, each one fixing a weakness of the last:</p>
+        <ol>
+          <li><b>Fixed spread.</b> Quote the signal &plusmn; a half-spread (5 ticks here). Wide enough that the occasional informed trade costs less than the noise spread earns.</li>
+          <li><b>Fair value = EMA of signals.</b> <code>fair = &alpha;&middot;signal + (1&minus;&alpha;)&middot;fair</code> with &alpha; = 0.4, which averages out much of the signal noise while still following V's drift.</li>
+          <li><b>Learn from fills.</b> An informed trader only takes the wrong side of a quote, so a hit bid is evidence V is lower and a lifted ask that it is higher. Each fill nudges fair value 2 ticks that way: this is how the bot catches news jumps a round before the signal does.</li>
+          <li><b>Inventory skew.</b> Shift both quotes by 0.33 ticks per unit of position against the position (long &rarr; quote lower), so it tends to trade back towards flat without giving up the spread.</li>
+          <li><b>Safety.</b> Never quote a side that would breach the &plusmn;10 limit, and never cross or lock its own quote.</li>
+        </ol>
+        <p>Over seeds 1&ndash;2000 it averages about <b>+41 ticks</b> a game with a mean/sd near 1.0. A naive quoter (raw signal &plusmn; 3, no inventory control) averages about +2. You can reproduce both on the <a href="#stats" data-goto="stats">Bot stats</a> tab.</p>
+
+        <h2>Under the hood</h2>
+        <p>The game was written in C++20 (<code>src/game.cpp</code>, with Catch2 tests). This site runs a TypeScript port of that engine, the bot and the coach. The C++ standard leaves its random distributions to each library, so the port reproduces GCC's libstdc++ exactly: Mersenne Twister 64, Lemire's bounded integers and the Marsaglia polar method for normals. A test compiles the original C++ and checks that every seed gives the same market, fills, PnL and coach text. Seed 42 here is the same game as <code>mm_play --seed 42</code> built with GCC. (Built with Clang's libc++, as on a Mac, the C++ gives different markets for the same seed, though with the same statistics.)</p>
+        <p>No backend, no cookies, no trackers. The only thing stored is your theme choice, in your own browser.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>Market-making practice game &middot; C++ engine, TypeScript port for the web</span>
+    <a href="../">All games</a>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

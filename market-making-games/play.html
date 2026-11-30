@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play — Market-Making Games</title>
+  <meta name="description" content="Play a market-making game in the browser. The C++ game engine runs as WebAssembly.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+  <script>
+    try { const t = localStorage.getItem("mm-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="var(--accent)"/><path d="M8 20h6M18 12h6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M11 23V17M21 15V9" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>
+        <span>Market-Making Games</span>
+      </a>
+      <div class="topbar-actions">
+        <a class="link-btn" href="./">All games</a>
+        <button class="icon-btn" id="theme-btn" type="button" aria-label="Toggle colour theme" title="Toggle light / dark">
+          <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="play-head">
+      <h1 id="title">Loading…</h1>
+      <p id="subtitle"></p>
+      <ul class="rules" id="rules"></ul>
+    </section>
+
+    <form class="controls" id="controls">
+      <div id="options" style="display:contents"></div>
+      <button class="btn primary" type="submit" id="start">New game</button>
+    </form>
+
+    <section class="term" aria-label="Game terminal">
+      <pre class="term-out" id="out" aria-live="polite"></pre>
+      <form class="term-in" id="in-form" autocomplete="off">
+        <label for="in">&gt;</label>
+        <input id="in" type="text" inputmode="text" spellcheck="false" autocapitalize="off" disabled placeholder="Start a game first">
+        <button class="btn" type="submit" id="send" disabled>Send</button>
+      </form>
+    </section>
+    <div class="quick" id="quick"></div>
+    <p class="status" id="status"></p>
+  </main>
+
+  <footer class="wrap footer">
+    <span>The game engine is C++20, compiled to WebAssembly. It runs entirely in your browser.</span>
+    <a href="./">All games</a>
+  </footer>
+
+  <script src="theme.js"></script>
+  <script src="run-game.js"></script>
+  <script src="terminal.js"></script>
+</body>
+</html>

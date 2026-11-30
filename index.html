@@ -100,6 +100,25 @@
     </article>
 
     <article class="work-card">
+      <a class="work-shot" href="market-making-games/" target="_blank" rel="noopener">
+        <img src="artifacts/market-making-games.png" alt="Market-making game chart — a hidden value with news jumps, the noisy signal, the player's bid and ask each round, and the fills they got">
+        <span class="work-shot-badge"><span class="live-dot"></span>Play in browser</span>
+      </a>
+      <div class="work-head">
+        <h3>Market-Making Games</h3>
+        <p class="work-tagline">Five playable trading games with C++ engines and market-making bots</p>
+      </div>
+      <p class="work-summary">You're the market maker: quote a bid and an ask, and get traded against by noise traders, who pay you the spread, and informed traders, who only trade when your price is wrong. Each game changes the information and the order mechanics, from a hidden value with news jumps to an ETF order book with a rival market maker.</p>
+      <ul class="work-highlights">
+        <li>Five C++20 engines (hidden value, card-sum contract, ETF order book, binary option, Fermi range market), each with unit tests, and layered market-making bots for four of them: fair-value estimation, learning from fills, inventory skew and position-limit safety.</li>
+        <li>Four of the games run their original C++ in the browser via WebAssembly (Emscripten); for the three with a portable random generator, a smoke test checks the browser transcripts match the native builds byte for byte.</li>
+        <li>The first game's TypeScript port reproduces GCC's random distributions exactly, verified identical to the C++ over 6,000 games, with a coach mode, a watch-the-bot replay and Monte Carlo bot stats.</li>
+      </ul>
+      <div class="project-tags"><span>C++20</span><span>WebAssembly</span><span>TypeScript</span><span>Market microstructure</span><span>Simulation</span></div>
+      <a class="work-live" href="market-making-games/" target="_blank" rel="noopener"><span class="live-dot"></span>Play the games<span class="arrow">↗</span></a>
+    </article>
+
+    <article class="work-card">
       <a class="work-shot" href="https://the-climb-tau.vercel.app" target="_blank" rel="noopener">
         <img src="artifacts/pitchlist.png" alt="PitchList dashboard — a ranked GAF contractor lead queue showing score, rating, reviews, and distance for each account">
         <span class="work-shot-badge"><span class="live-dot"></span>Live app</span>

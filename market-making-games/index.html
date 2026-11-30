@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Market-Making Games</title>
+  <meta name="description" content="Five browser-playable market-making games: quote a bid and an ask against traders who may know more than you. C++ engines, compiled to WebAssembly.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+  <script>
+    try { const t = localStorage.getItem("mm-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="var(--accent)"/><path d="M8 20h6M18 12h6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M11 23V17M21 15V9" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>
+        <span>Market-Making Games</span>
+      </a>
+      <div class="topbar-actions">
+        <a class="link-btn" href="https://sidd0803.github.io/">Portfolio</a>
+        <button class="icon-btn" id="theme-btn" type="button" aria-label="Toggle colour theme" title="Toggle light / dark">
+          <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Market-making games</h1>
+      <p>Five small trading games. In each one you are the market maker: you quote a price to buy and a price to sell, and other traders decide whether to trade with you. Some of them trade for their own reasons, and some only trade when they know your price is wrong. The skill is earning the spread without being picked off.</p>
+      <p>Each game changes what you know, who you're up against and how you send orders. They were built to practise for a quant developer assessment: play the game, explain the strategy, then write a C++ bot that plays it.</p>
+    </section>
+
+    <section class="games" aria-label="Games">
+      <article class="card">
+        <div class="card-top"><span class="tag">Game 1</span><span class="engine">TypeScript port of the C++</span></div>
+        <h2>Hidden value</h2>
+        <p>A hidden value drifts and sometimes jumps on news. You see only a noisy signal of it.</p>
+        <ul>
+          <li>Average noisy signals into a fair value</li>
+          <li>Read your fills: informed traders only trade when you're wrong</li>
+          <li>Skew your quotes to keep inventory small</li>
+        </ul>
+        <p class="small">Includes a coach mode, a reference bot you can watch, and bot stats over thousands of games.</p>
+        <a class="btn primary" href="v1/">Play</a>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><span class="tag">Game 2</span><span class="engine">C++ → WebAssembly</span></div>
+        <h2>Card-sum market</h2>
+        <p>A contract on the sum of 10 face-down cards. One card is turned up each round.</p>
+        <ul>
+          <li>Fair value from probability, without replacement</li>
+          <li>Quote a size as well as a price</li>
+          <li>Quotes that could breach your limit are cancelled and fined</li>
+        </ul>
+        <a class="btn primary" href="play.html?g=v2">Play</a>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><span class="tag">Game 3</span><span class="engine">C++ → WebAssembly</span></div>
+        <h2>ETF order book</h2>
+        <p>Make markets in an ETF of three stocks, against a rival market maker, one tick behind the market.</p>
+        <ul>
+          <li>Resting orders, partial fills and price-time priority</li>
+          <li>Arbitrageurs pick off stale prices</li>
+          <li>A penalty for anything still held at the close</li>
+        </ul>
+        <a class="btn primary" href="play.html?g=v3">Play</a>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><span class="tag">Game 4</span><span class="engine">C++ → WebAssembly</span></div>
+        <h2>Expiry digital</h2>
+        <p>A binary contract: it pays 100 if a random walk finishes at or above 8 after 12 steps.</p>
+        <ul>
+          <li>Fair value is a binomial probability</li>
+          <li>You quote before each step; informed traders see it first</li>
+          <li>Spread should depend on how far one step can move the value</li>
+        </ul>
+        <a class="btn primary" href="play.html?g=v4">Play</a>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><span class="tag">Game 5</span><span class="engine">C++ → WebAssembly</span></div>
+        <h2>Fermi range market</h2>
+        <p>"Make a market on the area of Greenland." The only counterparty knows the answer.</p>
+        <ul>
+          <li>No noise traders: almost every fill costs you</li>
+          <li>Your maximum width shrinks every round</li>
+          <li>Find the value as cheaply as you can</li>
+        </ul>
+        <a class="btn primary" href="play.html?g=v5">Play</a>
+      </article>
+    </section>
+
+    <section class="note">
+      <h2>How it's built</h2>
+      <p>Each game is a C++20 engine with unit tests and a command-line version, and four of them come with a layered market-making bot. Games 2–5 here are that same C++, compiled to WebAssembly with Emscripten, so the browser runs the exact code the command-line games do. Game 1 has a full web interface written in TypeScript, checked seed by seed against the C++ engine over 6000 games.</p>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>Market-making games &middot; Siddharth Saha</span>
+    <a href="https://sidd0803.github.io/">Back to portfolio</a>
+  </footer>
+
+  <script src="theme.js"></script>
+</body>
+</html>
