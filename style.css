@@ -452,6 +452,13 @@ body {
   .work-shot { height: 180px; }
 }
 
+/* Chart banner: show the whole figure instead of cropping it like a screenshot */
+.work-shot--chart { background: #0f1218; }
+.work-shot--chart img {
+  object-fit: contain;
+  object-position: center;
+}
+
 .work-head h3 {
   margin: 0 0 2px;
   font-size: 1.35rem;
